@@ -23,8 +23,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Check Android SDK
+        run: |
+          echo "$ANDROID_HOME"
+          ls "$ANDROID_HOME"
+          java -version
+
+      - name: Accept Android licenses
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
 
       - name: Install Android SDK
         run: |
@@ -35,18 +42,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Run 10000 unit tests
-        run: gradle testDebugUnitTest --no-daemon
+      - name: Run unit tests
+        run: gradle testDebugUnitTest --no-daemon --stacktrace
 
       - name: Build APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Rename APK
+      - name: Prepare APK
         run: |
           mkdir -p release
           cp app/build/outputs/apk/debug/app-debug.apk release/OverkillCalculator.apk
 
-      - name: Upload artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: OverkillCalculator
